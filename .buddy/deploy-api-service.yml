@@ -1,0 +1,55 @@
+- pipeline: deploy-api-service
+  refs:
+    - refs/heads/main
+  events:
+    - type: PUSH
+      refs:
+        - :context
+        - refs/heads/main
+  fail_on_prepare_env_warning: true
+  variables:
+    - key: FLY_API_TOKEN
+      value: "!encrypted /lHBlbhNJmYsm5bGJ3ehZuwHlshIdLYJ5gs54bO0uGJtKsPGSzRdpIcrXk6LVolRJiuwXjDMuLw56Gz3O0dzRe64WtSwfK52dDdDfGm1uEjpNyyvERhSaAWe5A8c/IXP7FEJfqleGaIvnBMi1wEIwjjQ4LDC+zCXbbaApkZxlmEW+oIKfwKrNqnokYjJxt9NtQcDbzTx3CYj+1GlS19BsIdYrT3xmnP7CnR/fCnSitpN7SFaY9vfqXrsy7m3bFW0WTSTs2xDxznXT0h7vHdUxYCmcV/bzqwkdOuzRzDd6EEmaRVQTNOw+ndspzjPy2js8e1WhcGD/nCbkcUJlMcEexIRUe/g7A6V47JZyvYdWnT9A7l298SCKL7b8YRm7JHEmfeQB8G5RATrRRzIFFFow+YVvnIhabdxS0kfqZUVOWmMG1rcFhrKCpbTjBFsDh4K+4UQ98Zz4M8DIyhLMccfUZOtBHVD3rhORUKs2K/VjaQ4ZdGIqO9ON6T2Yp5NEyJ68kZf2JoKeoXJ52h83W8Wjn7aXzlbQ+A2pCUu6C6cwAM0P3i9yRS4rsTOWcE5OsEqhmR8eYKvaqEeOJJ6spRYeqjmVls1alU1FATYBEkSaUS6/vlMwhjZxdWzfX9yVpmJB+XRRiJqPlvDaD/Lct1wrGMzsdZ+Safe54AkhaulgpUaiAzuweecMut8ekJcUAV94anYlCovG2PqIUccmq5X+q+JTwO8WNX7qKcIBQSX8ESjm04y34o8U7kwrTpGoXW70Isp+lExH+gIEV8nI5pudrAnTli3DQYg6TCGWqF468Y+OjBJNgruqywSwVTF8zMgBtY80rBwBuCE7OmMnPMV2y+5CTw9PhkDyvni1renB8wLl4iICX98Yk6SjhJEFh5ZHYwr17k2TWHjMWd6GIF1iE9f6CYgCWzg980JG1Z+FUo=.qBjMNKu0Sl/EceQjJwBnMw=="
+      type: VAR
+      encrypted: true
+    - key: GITHUB_TOKEN
+      value: "!encrypted gZ7aTPcNqFZrRZCX/jI5RO5s7glYAaMclaW6lP9bYKdaEZJU7KtHP+w/TRD7vIBp.xRhh9F+6CrVwMjkq61G2RQ=="
+      type: VAR
+      encrypted: true
+  resources: NANO
+  actions:
+    - action: pnpm install --frozen-lockfile
+      type: BUILD
+      docker_image_name: library/node
+      docker_image_tag: 22
+      execute_commands:
+        - npm install -g pnpm@9.12.2
+        - pnpm install --frozen-lockfile
+        - pnpm check
+        - pnpm build
+      shell: BASH
+    - action: Build Docker image
+      type: DOCKERFILE
+      integration: backend-core-api
+      docker_image_tag: "${BUDDY_EXECUTION_REVISION}"
+      dockerfile_path: ""
+      context_path: services/api/
+      docker_registry: GIT_HUB_CONTAINER_REGISTRY
+      repository: ghcr.io/sakazim92/backend-core-api
+      do_not_prune_images: true
+    - action: Push Docker image
+      type: DOCKER_PUSH
+      integration: backend-core-api
+      docker_image_tag: "${BUDDY_EXECUTION_REVISION}"
+      docker_registry: GIT_HUB_CONTAINER_REGISTRY
+      repository: ghcr.io/sakazim92/backend-core-api
+    - action: "flyctl deploy --image ghcr.io/sakazim92/backend-core-api:${BUDDY_EXECUTION_REVISION} --app backend-core-api"
+      type: BUILD
+      docker_image_name: library/ubuntu
+      docker_image_tag: 20.04
+      execute_commands:
+        - curl -L https://fly.io/install.sh | sh
+        - export PATH="$HOME/.fly/bin:$PATH"
+        - "flyctl deploy --image ghcr.io/sakazim92/backend-core-api:${BUDDY_EXECUTION_REVISION} --app backend-core-api"
+        - ""
+      shell: BASH

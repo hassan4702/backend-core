@@ -1,0 +1,24 @@
+{
+  "name": "backend-core",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@9.12.2",
+  "scripts": {
+    "api:dev": "pnpm --filter backend-core-api dev",
+    "api:build": "pnpm --filter backend-core-api build",
+    "api:test": "pnpm --filter backend-core-api test",
+    "db:migrate": "pnpm --filter backend-core-database migrate:latest",
+    "db:rollback": "pnpm --filter backend-core-database migrate:rollback",
+    "db:seed": "pnpm --filter backend-core-database seed:run",
+    "db:build": "pnpm --filter backend-core-database build",
+    "build": "pnpm --recursive run build",
+    "lint": "pnpm --recursive run lint",
+    "format": "pnpm --recursive run format",
+    "check": "pnpm --recursive run check",
+    "test": "pnpm --recursive run test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.8.3",
+    "typescript": "^5.5.3"
+  }
+}

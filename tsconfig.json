@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "es2020",
+    "module": "commonjs",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "moduleResolution": "node",
+    "baseUrl": ".",
+    "paths": {
+      "@backend-core/shared/*": ["packages/shared/src/*"],
+      "@backend-core/types/*": ["packages/types/src/*"]
+    }
+  },
+  "include": ["services/**/*", "packages/**/*"],
+  "exclude": ["node_modules", "services/*/dist"]
+}
